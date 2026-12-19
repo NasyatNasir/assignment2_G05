@@ -21,7 +21,7 @@ CLI_ARGUMENTS = 2
 
 def gene_columns(df: pd.DataFrame) -> list[str]:
     """Names of the gene columns (they start with GENE_PREFIX), in table order."""
-    raise NotImplementedError("TODO: implement gene_columns")
+    return [column for column in df.columns if str(column).startswith(GENE_PREFIX)]
 
 
 def clean_expression(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
@@ -54,48 +54,74 @@ class ExpressionDataset:
     def __init__(
         self, table: pd.DataFrame, *, scale: str = "raw", cleaning_log: dict | None = None
     ):
-        raise NotImplementedError("TODO: implement __init__")
+        if not isinstance(table, pd.DataFrame):
+            raise TypeError("table must be a pandas DataFrame")
+        if scale not in SCALES:
+            raise ValueError(f"scale must be one of {SCALES}, got {scale!r}")
+        for column in ("sample", "condition"):
+            if column not in table.columns:
+                raise ValueError(f"missing required column '{column}'")
+        genes = gene_columns(table)
+        if not genes:
+            raise ValueError("at least one gene column is required")
+        if len(table) < 1:
+            raise ValueError("at least one sample is required")
+        if table["sample"].isna().any() or table["sample"].duplicated().any():
+            raise ValueError("sample ids must be present and unique")
+        if not table["condition"].isin(CONDITIONS).all():
+            raise ValueError(f"every condition must be one of {CONDITIONS}")
+        for gene in genes:
+            column = table[gene]
+            if not pd.api.types.is_numeric_dtype(column) or pd.api.types.is_bool_dtype(column):
+                raise ValueError(f"gene column '{gene}' must be numeric")
+            if column.isna().any():
+                raise ValueError(f"gene column '{gene}' has missing values")
+        if scale not in SIGNED_SCALES and (table[genes] < 0).any().any():
+            raise ValueError(f"negative values are not allowed for scale '{scale}'")
+        self._table = table.copy()
+        self._genes = genes
+        self._scale = scale
+        self._log = dict(cleaning_log) if cleaning_log else {}
 
     @classmethod
     def from_raw(cls, raw: pd.DataFrame) -> "ExpressionDataset":
         """Clean a raw table with clean_expression and keep the cleaning log."""
-        raise NotImplementedError("TODO: implement from_raw")
+        cleaned, log = clean_expression(raw)
+        return cls(cleaned, scale="raw", cleaning_log=log)
 
     @property
     def table(self) -> pd.DataFrame:
         """A copy of the table, so callers cannot change the dataset by accident."""
-        raise NotImplementedError("TODO: implement table")
+        return self._table.copy()
 
     @property
     def samples(self) -> list[str]:
-        raise NotImplementedError("TODO: implement samples")
+        return [str(sample) for sample in self._table["sample"]]
 
     @property
     def genes(self) -> list[str]:
-        raise NotImplementedError("TODO: implement genes")
+        return list(self._genes)
 
     @property
     def scale(self) -> str:
-        raise NotImplementedError("TODO: implement scale")
+        return self._scale
 
     @property
     def cleaning_log(self) -> dict:
-        raise NotImplementedError("TODO: implement cleaning_log")
+        return dict(self._log)
 
     def __len__(self) -> int:
-        raise NotImplementedError("TODO: implement __len__")
+        return len(self._table)
 
     def __repr__(self) -> str:
-        raise NotImplementedError("TODO: implement __repr__")
+        return (
+            f"ExpressionDataset(samples={len(self)}, genes={len(self._genes)}, "
+            f"scale='{self._scale}')"
+        )
 
     def matrix(self) -> np.ndarray:
         """Float array with one row per gene and one column per sample (a copy)."""
-        raise NotImplementedError("TODO: implement matrix")
-
-    def _rebuild(self, values: np.ndarray, scale: str) -> "ExpressionDataset":
-        table = self.table
-        table[self.genes] = values.T
-        return ExpressionDataset(table, scale=scale, cleaning_log=self._log)
+        return self._table[self._genes].to_numpy(dtype=float).T.copy()
 
     def cpm(self) -> "ExpressionDataset":
         """Counts per million, per sample. Needs scale 'raw'; ValueError if a sample total is 0."""
@@ -131,7 +157,14 @@ class ExpressionDataset:
             ValueError: if metadata has no 'sample' column, repeats a sample id, or lacks a
                 sample of the dataset.
         """
-        raise NotImplementedError("TODO: implement with_metadata")
+        if "sample" not in metadata.columns:
+            raise ValueError("metadata must have a 'sample' column")
+        if metadata["sample"].duplicated().any():
+            raise ValueError("metadata repeats a sample id")
+        missing = set(self.samples) - set(metadata["sample"])
+        if missing:
+            raise ValueError(f"metadata lacks samples: {sorted(missing)}")
+        return self.table.merge(metadata, on="sample", how="left", validate="one_to_one")
 
     def group_summary(
         self, by: str = "condition", metadata: pd.DataFrame | None = None
@@ -144,7 +177,16 @@ class ExpressionDataset:
         Raises:
             ValueError: if `by` cannot be found.
         """
-        raise NotImplementedError("TODO: implement group_summary")
+        table = self.table
+        if by not in table.columns:
+            if metadata is None:
+                raise ValueError(f"'{by}' is not a column and no metadata was given")
+            table = self.with_metadata(metadata)
+            if by not in table.columns:
+                raise ValueError(f"'{by}' was not found in the table or the metadata")
+        stats = table.groupby(by, sort=True)[self.genes].agg(["mean", "std", "count"])
+        stats.columns = [f"{gene}_{stat}" for gene, stat in stats.columns]
+        return stats.reset_index()
 
     def rank_genes(self, top_n: int | None = None) -> pd.DataFrame:
         """Rank genes by |Welch t| (treated versus control), largest first, ties by gene name.
