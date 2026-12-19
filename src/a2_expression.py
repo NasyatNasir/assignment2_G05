@@ -123,6 +123,11 @@ class ExpressionDataset:
         """Float array with one row per gene and one column per sample (a copy)."""
         return self._table[self._genes].to_numpy(dtype=float).T.copy()
 
+    def _rebuild(self, values: np.ndarray, scale: str) -> "ExpressionDataset":
+        table = self.table
+        table[self.genes] = values.T
+        return ExpressionDataset(table, scale=scale, cleaning_log=self._log)
+
     def cpm(self) -> "ExpressionDataset":
         """Counts per million, per sample. Needs scale 'raw'; ValueError if a sample total is 0."""
         if self._scale != 'raw':
