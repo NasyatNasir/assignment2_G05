@@ -19,7 +19,7 @@ CPM_FACTOR = 1_000_000
 CLI_ARGUMENTS = 2
 
 
-def gene_columns(df: pd.DataFrame) -> list[str]:
+def gene_columns(df: pd.DataFrame) -> list[str]:#todo this
     """Names of the gene columns (they start with GENE_PREFIX), in table order."""
     return [column for column in df.columns if str(column).startswith(GENE_PREFIX)]
 
@@ -125,18 +125,37 @@ class ExpressionDataset:
 
     def cpm(self) -> "ExpressionDataset":
         """Counts per million, per sample. Needs scale 'raw'; ValueError if a sample total is 0."""
-        raise NotImplementedError("TODO: implement cpm")
+        if self._scale != 'raw':
+            raise ValueError("Scale must be raw")
+        count = self.matrix()
+        total = count.sum(axis = 0)
+        if (total == 0).any():
+            raise ValueError("Sample total is 0")
+        return self._rebuild((count/total * 1000000), 'cpm')
+        
 
     def log2(self, pseudocount: float = 1.0) -> "ExpressionDataset":
         """log2(value + pseudocount). Needs scale 'raw' or 'cpm'; pseudocount must be > 0."""
-        raise NotImplementedError("TODO: implement log2")
+        if self._scale not in ('raw', 'cpm'):
+                    raise ValueError("scale is not log2")
+        x = self.matrix()
+        if pseudocount <= 0:
+            raise ValueError ("Pseudocount value is less then 0")
+        return self._rebuild(np.log2(x + pseudocount), 'log2')
 
     def zscore(self) -> "ExpressionDataset":
         """Standardise each gene across samples (population std, ddof=0).
 
         A gene with zero variance becomes all 0.0. ValueError if already scale 'zscore'.
         """
-        raise NotImplementedError("TODO: implement zscore")
+        if self._scale == 'zscore':
+            raise ValueError("scale is zscore")
+        x = self.matrix()
+        mean = x.mean(axis = 1, keepdims = True)
+        std = x.std(axis=1, keepdims = True)
+        out = np.zeros_like(x)
+        np.divide(x - mean, std, out = out, where=std > 0)
+        return self._rebuild(out, "zscore")
 
     def filter_genes(self, min_cpm: float, min_samples: int) -> "ExpressionDataset":
         """Keep genes with CPM >= min_cpm in at least min_samples samples (raw counts needed).
@@ -146,7 +165,29 @@ class ExpressionDataset:
         Raises:
             ValueError: if min_samples is below 1 or above the number of samples, or no gene passes.
         """
-        raise NotImplementedError("TODO: implement filter_genes")
+        if self._scale != 'raw':
+            raise ValueError("scale must be raw")
+        
+        if min_samples < 1:
+            raise ValueError("min_samples is less then 1")
+        
+        if min_samples > len(self):
+            raise ValueError("min_samples is above the number of samples")
+
+        x = self.cpm().matrix()
+        compared = x >= min_cpm
+        count = compared.sum(axis = 1)
+        keep = count >= min_samples
+
+        if not keep.any():
+            raise ValueError("no gene passes")
+
+        kept_genes = np.array(self.genes)[keep].tolist()
+        smaller = self.table[["sample", "condition"] + kept_genes]
+        return ExpressionDataset(smaller, scale="raw", cleaning_log=self.cleaning_log)
+
+
+        
 
     def with_metadata(self, metadata: pd.DataFrame) -> pd.DataFrame:
         """Merge sample metadata onto the table (one row per sample on both sides).
@@ -207,7 +248,7 @@ class ExpressionDataset:
         raise NotImplementedError("TODO: implement to_csv")
 
 
-def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:
+def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:#todo this
     """Turn a genes x samples count table (first column 'gene') into a raw ExpressionDataset.
 
     The first half of the sample columns are 'control', the second half 'treated'.
