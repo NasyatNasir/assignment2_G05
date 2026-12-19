@@ -6,6 +6,7 @@ import numpy as np
 
 from a2_expression import ExpressionDataset
 from a2_expression import counts_to_dataset
+from a2_expression import export_ranking
 
 
 def small_dataset():
@@ -140,3 +141,27 @@ def test_rank_genes_ties_and_invalid_states():
     df_zero.loc[1, "gene_A"] = 0.0
     with pytest.raises(ValueError):
         ExpressionDataset(df_zero, scale="raw").rank_genes()
+
+def test_to_csv_and_export_ranking_create_dirs_and_no_index(tmp_path):
+    ds = small_dataset()
+    table_path = ds.to_csv(tmp_path / "nested" / "table.csv")
+    assert table_path.exists()
+    reloaded = pd.read_csv(table_path)
+    assert list(reloaded.columns) == ["sample", "condition", "gene_A"]
+
+    ranking = pd.DataFrame(
+        {
+            "rank": [1],
+            "gene": ["gene_A"],
+            "mean_treated": [7.123456],
+            "mean_control": [2.0],
+            "log2_fold_change": [1.8332],
+            "t_stat": [3.456789],
+        }
+    )
+    rank_path = export_ranking(ranking, tmp_path / "out" / "ranking.csv", decimals=2)
+    assert rank_path.exists()
+    exported = pd.read_csv(rank_path)
+    assert exported.loc[0, "mean_treated"] == 7.12
+    assert exported.loc[0, "t_stat"] == 3.46
+    assert ranking.loc[0, "mean_treated"] == 7.123456
