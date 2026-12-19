@@ -256,7 +256,27 @@ def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:#todo this
     Raises:
         ValueError: if the 'gene' column is missing or a gene name does not start with GENE_PREFIX.
     """
-    raise NotImplementedError("TODO: implement counts_to_dataset")
+    if "gene" not in counts.columns:
+        raise ValueError("counts table does not have 'gene' column")
+    if not counts["gene"].astype(str).str.startswith("gene_").all():
+        raise ValueError("every gene must start with 'gene_'")
+
+    transpose = counts.set_index("gene").transpose()
+    transpose.index.name = "sample"
+    transpose = transpose.reset_index()
+
+    length = len(transpose)
+    half = length//2
+
+    condition = ["control"]*half + ["treated"]*(length - half)
+    transpose["condition"] = condition
+
+    genes = gene_columns(transpose)
+    transpose = transpose[["sample", "condition"]+ genes]
+
+    transpose.columns.name = None
+
+    return ExpressionDataset(transpose, scale="raw")
 
 
 def export_ranking(ranking: pd.DataFrame, path, decimals: int = 4) -> Path:
