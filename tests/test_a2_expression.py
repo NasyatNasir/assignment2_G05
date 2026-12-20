@@ -2,6 +2,7 @@
 import pandas as pd
 import pytest
 from a2_expression import ExpressionDataset, counts_to_dataset, clean_expression, gene_columns
+from a2_expression import export_ranking
 
 
 def small_dataset():
@@ -135,3 +136,59 @@ def test_clean_expression_preserves_original_input():
     clean_expression(raw)
 
     pd.testing.assert_frame_equal(raw, original)
+
+
+def test_dataset_csv_export(tmp_path):
+    table = pd.DataFrame({
+        "sample": ["S1", "S2"],
+        "condition": ["control", "treated"],
+        "gene_A": [2.5, 4.5],
+    })
+
+    dataset = ExpressionDataset(table)
+
+    path = tmp_path / "output" / "expression.csv"
+
+    result = dataset.to_csv(path)
+
+    assert result == path
+    assert path.exists()
+
+    saved = pd.read_csv(path)
+
+    pd.testing.assert_frame_equal(saved, table)
+
+
+def test_ranking_csv_export(tmp_path):
+    ranking = pd.DataFrame({
+        "rank": [1, 2],
+        "gene": ["gene_A", "gene_B"],
+        "t_stat": [3.1415926, 2.7182818],
+    })
+
+    path = tmp_path / "output" / "ranking.csv"
+
+    result = export_ranking(ranking, path)
+
+    assert result == path
+    assert path.exists()
+
+    saved = pd.read_csv(path)
+
+    assert saved["t_stat"].tolist() == [3.1416, 2.7183]
+    assert list(saved.columns) == ["rank", "gene", "t_stat"]
+
+
+def test_ranking_custom_decimals(tmp_path):
+    ranking = pd.DataFrame({
+        "gene": ["gene_A"],
+        "t_stat": [1.23456],
+    })
+
+    path = tmp_path / "ranking.csv"
+
+    export_ranking(ranking, path, decimals=2)
+
+    saved = pd.read_csv(path)
+
+    assert saved["t_stat"].iloc[0] == 1.23
