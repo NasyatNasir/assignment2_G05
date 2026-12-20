@@ -6,13 +6,15 @@ This file is marked by the lecturer. Group ID: G05
 
 ## 1. What the cleaning did
 
-[TODO: Copy your cleaning log here after running `python src/a2_expression.py data results` — `rows_in`, `rows_out`, `duplicates_removed`, `invalid_removed`, `missing_filled`.]
+cleaning log: {'rows_in': 41, 'rows_out': 39, 'duplicates_removed': 1, 'invalid_removed': 1, 'missing_filled': 3}
+genes kept after the CPM filter: 17 of 20
+ExpressionDataset(samples=39, genes=4, scale='raw')
 
-Filling missing values with each gene's overall median (`missing_filled`) can shift results the most because it imputes across all remaining rows without separating `control` and `treated` groups. If missing values occur disproportionately in one condition, replacing them with a pooled median pulls the two group means closer together, shrinking both the estimated `log2_fold_change` and the Welch `t_stat`. Dropping negative or invalid rows and deduplicating by fewest missing values also affect sample size, but pooled median imputation directly alters expression values inside the remaining samples.
+Our cleaning log recorded rows_in = 41, rows_out = 39, duplicates_removed = 1, invalid_removed = 1, and missing_filled = 3. One duplicate sample and one invalid row were removed. Three missing values were filled using each gene’s median. Median filling could affect the results because it combines values from both conditions and may reduce differences between the groups.
 
 ## 2. The cleaned expression table
 
-[TODO: From `results/group_summary.csv`, name the gene that differs most between `treated` and `control`, give both group means and their difference, and check whether batches in `results/group_summary_batch.csv` are balanced and what you would check next.]
+Gene_A had the largest difference in mean expression between the two conditions. Its mean was 5.6850 for treated samples and 8.0789 for control samples, giving a treated minus control difference of −2.3939. This means gene_A had lower average expression in the treated group. The batches were not fully balanced, with control and treated counts of 4 and 3 in B1, 8 and 13 in B2, and 7 and 4 in B3. I would next compare gene_A between conditions within each batch to check whether batch differences could influence the overall result.
 
 ## 3. The counts pipeline
 
