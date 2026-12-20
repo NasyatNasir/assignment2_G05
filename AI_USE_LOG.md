@@ -217,3 +217,10 @@
  
 <!-- Copy the whole 'Entry' block for each extra interaction: ## Entry 2, ## Entry 3 ... -->
  
+
+ ## Group signatures
+
+- Signed: MUHAMMAD NASYAT BIN MOHAMAD NASIR, A24CS0141, 20/12/2026
+- Signed: MOHAMAD ASYIK ILLAHI BIN NASRUDDIN, 20/12/2026
+- Signed: YAASWINY ABBIRAMAVALLY THINAHARAN, 20/12/2026
+- Signed: BAI HAOXIN, 20/12/2026
