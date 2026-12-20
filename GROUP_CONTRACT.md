@@ -7,7 +7,7 @@ Complete this file in the first week, commit it, and do not delete the headings.
 ## 1. Group and members
 
 - Group ID: G05
-- Member 1: Muhammad Nasyat bin Muhammad Nasir, A24CS0141, Coordinator
+- Member 1: Muhammad Nasyat bin Mohamad Nasir, A24CS0141, Coordinator
 - Member 2: Mohamad Asyik Illahi bin Nasruddin, A24CS0113, Implementer
 - Member 3: Yaaswiny Abbiramavally Thinaharan, A24CS0213, Reviewer
 - Member 4: Bai Haoxin, X26EC0003, Analyst
@@ -56,7 +56,7 @@ explain every line, and signs the log and this contract. We never give an AI too
 
 ## 8. Signatures
 
-- Signed: Muhammad Nasyat bin Muhammad Nasir, A24CS0141, 17 December 2026
+- Signed: Muhammad Nasyat bin Mohamad Nasir, A24CS0141, 17 December 2026
 - Signed: Mohamad Asyik Illahi bin Nasruddin, A24CS0113, 17 December 2026
 - Signed: Yaaswiny Abbiramavally Thinaharan, A24CS0213, 17 December 2026
 - Signed: Bai Haoxin, X26EC0003, 17 December 2026
