@@ -4,7 +4,7 @@
 
 - Course: SECB3203
 - Assessment: Assignment 2 (Expression Analysis Toolkit)
-- Student name: Muhammad Nasyat bin Mohamad Nasir; <other members' full names>
+- Student name: Muhammad Nasyat bin Mohamad Nasir
 - Matric no: A24CS0141
 - Group ID: G05
 - AI level: 2
@@ -97,8 +97,6 @@
 
 # AI USE LOG (MEMBER 2)
 
-# AI USE LOG (MEMBER 2)
-
 <!-- SECB3203 prompt log. Policy: PROPOSED - for approval by the SECB3203 course team before circulation to students. Fill in, then run: python tools/check_ai_log.py AI_USE_LOG.md --assessment <key> -->
 
 - Course: SECB3203
@@ -130,11 +128,11 @@
 <!-- SECB3203 prompt log. Policy: PROPOSED - for approval by the SECB3203 course team before circulation to students. Fill in, then run: python tools/check_ai_log.py AI_USE_LOG.md --assessment <key> -->
 
 - Course: SECB3203
-- Assessment: <e.g. Lab 4>
-- Student name: <full name>
+- Assessment: Assignmen 2
+- Student name: Yaaswiny Abbiramavally Thinaharan
 - Matric no: <matric>
-- Group ID: <group work only, else n/a>
-- AI level: <0, 1 or 2 - see the assessment brief>
+- Group ID: G05
+- AI level: 2
 - Tools cited: <UTM format, e.g. OpenAI (2026). ChatGPT (GPT-5). Retrieved 12 October 2026 from https://chat.openai.com>
 
 ## Declaration (tick exactly one)
@@ -160,11 +158,11 @@
 <!-- SECB3203 prompt log. Policy: PROPOSED - for approval by the SECB3203 course team before circulation to students. Fill in, then run: python tools/check_ai_log.py AI_USE_LOG.md --assessment <key> -->
 
 - Course: SECB3203
-- Assessment: <e.g. Lab 4>
-- Student name: <full name>
+- Assessment: Assignmen 2
+- Student name: Bai Haoxin
 - Matric no: <matric>
-- Group ID: <group work only, else n/a>
-- AI level: <0, 1 or 2 - see the assessment brief>
+- Group ID: g05
+- AI level: 2
 - Tools cited: <UTM format, e.g. OpenAI (2026). ChatGPT (GPT-5). Retrieved 12 October 2026 from https://chat.openai.com>
 
 ## Declaration (tick exactly one)
