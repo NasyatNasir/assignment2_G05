@@ -311,7 +311,8 @@ class ExpressionDataset:
         var_c = x_c.var(axis=0, ddof=1)
 
         denom = np.sqrt(var_t / n_t + var_c / n_c)
-        t_stat = np.where(denom > 0, (mean_t - mean_c) / denom, 0.0)
+        t_stat = np.zeros_like(denom, dtype=float)
+        np.divide(mean_t - mean_c, denom, out=t_stat, where=denom > 0)
 
         if self._scale == "log2":
             log2_fc = mean_t - mean_c
