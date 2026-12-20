@@ -19,7 +19,7 @@ CPM_FACTOR = 1_000_000
 CLI_ARGUMENTS = 2
 
 
-def gene_columns(df: pd.DataFrame) -> list[str]:
+def gene_columns(df: pd.DataFrame) -> list[str]:#todo this
     """Names of the gene columns (they start with GENE_PREFIX), in table order."""
     return [column for column in df.columns if str(column).startswith(GENE_PREFIX)]
 
@@ -302,7 +302,7 @@ class ExpressionDataset:
         self._table.to_csv(out_path, index=False)
         return out_path
 
-def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:
+def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:#todo this
     """Turn a genes x samples count table (first column 'gene') into a raw ExpressionDataset.
 
     The first half of the sample columns are 'control', the second half 'treated'.
