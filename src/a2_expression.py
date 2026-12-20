@@ -197,7 +197,12 @@ class ExpressionDataset:
         values = self.matrix()
         means = values.mean(axis=1, keepdims=True)
         stds = values.std(axis=1, ddof=0, keepdims=True)
-        z_matrix = np.where(stds == 0, 0.0, (values - means) / stds)
+        z_matrix = np.divide(
+            values - means,
+            stds,
+            out=np.zeros_like(values),
+            where=stds != 0,
+        )
         return self._with_matrix(z_matrix, scale="zscore")
 
     def filter_genes(self, min_cpm: float, min_samples: int) -> "ExpressionDataset":
