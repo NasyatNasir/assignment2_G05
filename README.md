@@ -6,7 +6,7 @@ All data are synthetic teaching data, not experimental data.
 ## Group
 
 - Group ID: G05
-- Members: Muhammad Nasyat bin Muhammad Nasir (A24CS0141), Mohamad Asyik Illahi bin Nasruddin (A24CS0113), Yaaswiny Abbiramavally Thinaharan (A24CS0213), Bai Haoxin (X26EC0003)
+- Members: Muhammad Nasyat bin Mohamad Nasir (A24CS0141), Mohamad Asyik Illahi bin Nasruddin (A24CS0113), Yaaswiny Abbiramavally Thinaharan (A24CS0213), Bai Haoxin (X26EC0003)
 
 ## What this project does
 
