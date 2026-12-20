@@ -97,69 +97,33 @@
 
 # AI USE LOG (MEMBER 2)
 
+# AI USE LOG (MEMBER 2)
+
 <!-- SECB3203 prompt log. Policy: PROPOSED - for approval by the SECB3203 course team before circulation to students. Fill in, then run: python tools/check_ai_log.py AI_USE_LOG.md --assessment <key> -->
 
 - Course: SECB3203
-- Assessment: Assignment 2
-- Student name:  Yaaswiny Abbiramavally Thinaharan
-- Matric no: A24CS0213
+- Assessment: Assignment 2 (Expression Analysis Toolkit)
+- Student name: Mohamad Asyik Illahi bin Nasruddin
+- Matric no: A24CS0113
 - Group ID: G05
 - AI level: 2
-- Tools cited: <UTM format, e.g. OpenAI (2026). ChatGPT (GPT-5). Retrieved 12 October 2026 from https://chat.openai.com>
+- Tools cited: Anthropic (2026). Claude (Claude Sonnet 5.5). Retrieved 20 December 2026 from https://claude.ai
 
 ## Declaration (tick exactly one)
 
 - [ ] NIL RETURN: I did not use any generative AI tool for this assessment.
-- [X] I used AI. Every interaction that influenced my work is logged below. The log is true and complete.
+- [x] I used AI. Every interaction that influenced my work is logged below. The log is true and complete.
 
-```markdown
 ## Entry 1
 
-- Date: 2026-12-20 (evening, local)
-- Tool: Gemini (web interface, accessed 2026-12-20, https://gemini.google.com/?utm_source=ai_use_log&utm_medium=assignment&utm_campaign=a2_g05)
-- Purpose: explain
-- Prompt: Could you guide me on Task 3 normalization and filtering (cpm, log2, zscore, filter_genes, counts_to_dataset) and give hints on keeping ExpressionDataset immutable?
-- Output: Provided guidance and NumPy/pandas patterns for per-sample CPM scaling, log2 with pseudocount, per-gene zscore, CPM-based gene filtering, and returning new ExpressionDataset copies without mutating input tables.
-- Verified by: Ran python -m pytest tests/test_a2_expression.py and python -m ruff check src (blocked at runtime by missing matrix() starter method; noted W293 and B905 lint items).
-- My change: Adopted the immutable return pattern and added unit tests in tests/test_a2_expression.py; still need to clean up W293 and B905 and verify once matrix() is restored.
-- Used in: src/a2_expression.py (cpm, log2, zscore, filter_genes, counts_to_dataset) and tests/test_a2_expression.py.
-
-## Entry 2
-
-- Date: 2026-12-20 (evening, local)
-- Tool: Gemini (web interface, accessed 2026-12-20, https://gemini.google.com/?utm_source=ai_use_log&utm_medium=assignment&utm_campaign=a2_g05)
-- Purpose: explain
-- Prompt: Could you teach me how to implement Task 4 Welch t-statistic ranking (rank_genes) with NumPy and give hints for a hand-checked test?
-- Output: Explained the log2_fold_change and Welch t_stat (ddof=1) formulas, tie-breaking by gene name, validation errors, and a hand-checked 2-vs-2 sample calculation.
-- Verified by: Checked the arithmetic by hand and ran python -m pytest tests/test_a2_expression.py (blocked by missing matrix() on the current branch).
-- My change: Implemented rank_genes using boolean masks and np.log2/np.sqrt without SciPy, and added hand-checked and tie/error tests in tests/test_a2_expression.py.
-- Used in: src/a2_expression.py (ExpressionDataset.rank_genes) and tests/test_a2_expression.py.
-
-## Entry 3
-
-- Date: 2026-12-20 (evening, local)
-- Tool: Gemini (web interface, accessed 2026-12-20, https://gemini.google.com/?utm_source=ai_use_log&utm_medium=assignment&utm_campaign=a2_g05)
-- Purpose: explain
-- Prompt: Could you guide me on Task 5 CSV export (to_csv and export_ranking) and give hints on parent directories and rounding?
-- Output: Gave Path.mkdir(parents=True, exist_ok=True) and copy-before-round export helpers that write CSVs without an index column and return the output Path.
-- Verified by: Ran python -m pytest tests/test_a2_expression.py (test_to_csv_and_export_ranking_create_dirs_and_no_index passed).
-- My change: Implemented to_csv and export_ranking and kept the export test in tests/test_a2_expression.py.
-- Used in: src/a2_expression.py (ExpressionDataset.to_csv, export_ranking) and tests/test_a2_expression.py.
-
-## Entry 4
-
-- Date: 2026-12-20 (evening, local)
-- Tool: Gemini (web interface, accessed 2026-12-20, https://gemini.google.com/?utm_source=ai_use_log&utm_medium=assignment&utm_campaign=a2_g05)
-- Purpose: explain
-- Prompt: Could you teach me how to draft Task 6 (docs/interpretation.md) and give hints for Sections 1 to 6 in Markdown?
-- Output: Provided a Markdown draft covering conceptual answers for Sections 1, 3, 4, 5, and 6 plus placeholders for pipeline outputs in Sections 1–3.
-- Verified by: Compared against the docs/interpretation.md prompt instructions and flagged data-dependent sections to fill only after main() runs.
-- My change: Kept the conceptual text in Markdown format and left [TODO] markers where results/ and params.json values are still pending T1 and matrix() integration.
-- Used in: docs/interpretation.md (Sections 1–6).
-
-```
-
-<!-- Copy the whole 'Entry' block for each extra interaction: ## Entry 2, ## Entry 3 ... -->
+- Date: 20 December 2026
+- Tool: Anthropic (2026). Claude (Claude Sonnet 5.5). Retrieved 20 December 2026 from https://claude.ai
+- Purpose: generate-code, tests-plan, explain, generate-text
+- Prompt: "help me divide task for 4 members", "make task division equally", "give me code for task 2", "how to test it", "how to commit it to github", then I pasted the GROUP_CONTRACT.md and README.md templates and asked "help me finish this".
+- Output: A task split for 4 members; code for ExpressionDataset __init__, from_raw, properties, __len__, __repr__, matrix, gene_columns, with_metadata and group_summary; two pytest tests; setup, pytest and Git commands; and draft text for GROUP_CONTRACT.md and README.md.
+- Verified by: read the code against the assignment brief and ran python -m pytest tests/test_a2_expression.py and ruff check src.
+- My change: Pasted the code into my branch (Task_2) after reading each method, wrote my own commit messages, and edited the contract and README text to match our group's real names, roles and contributions. I did not use any AI code for the other members' methods.
+- Used in: src/a2_expression.py (gene_columns, __init__, from_raw, table/samples/genes/scale/cleaning_log properties, __len__, __repr__, matrix, with_metadata, group_summary), tests/test_a2_expression.py, GROUP_CONTRACT.md, README.md.
 
 # AI USE LOG (MEMBER 3)
 
