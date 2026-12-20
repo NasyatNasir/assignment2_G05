@@ -74,11 +74,6 @@ def test_log2_zero_pseudocount():
         ds.log2(pseudocount=0)
 
 
-import pandas as pd
-
-from a2_expression import clean_expression, gene_columns
-
-
 def test_gene_columns_preserve_order():
     df = pd.DataFrame(
         columns=["sample", "gene_B", "condition", "gene_A"]
