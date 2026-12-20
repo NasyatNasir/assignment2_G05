@@ -161,10 +161,9 @@ class ExpressionDataset:
         """Float array with one row per gene and one column per sample (a copy)."""
         return self._table[self._genes].to_numpy(dtype=float).T.copy()
 
-    def _with_matrix(self, values: np.ndarray, *, scale: str) -> "ExpressionDataset":
-        """Build a new dataset with the same samples/conditions/genes and new values."""
-        table = self._table.copy()
-        table[self._genes] = values.T
+    def _rebuild(self, values: np.ndarray, scale: str) -> "ExpressionDataset":
+        table = self.table
+        table[self.genes] = values.T
         return ExpressionDataset(table, scale=scale, cleaning_log=self._log)
 
     def cpm(self) -> "ExpressionDataset":
@@ -176,7 +175,7 @@ class ExpressionDataset:
         if np.any(library_sizes == 0):
             raise ValueError("cannot compute CPM when a sample total is 0")
         cpm_matrix = (counts / library_sizes) * CPM_FACTOR
-        return self._with_matrix(cpm_matrix, scale="cpm")
+        return self._rebuild(cpm_matrix, scale="cpm")
 
     def log2(self, pseudocount: float = 1.0) -> "ExpressionDataset":
         """log2(value + pseudocount). Needs scale 'raw' or 'cpm'; pseudocount must be > 0."""
@@ -185,7 +184,7 @@ class ExpressionDataset:
         if pseudocount <= 0:
             raise ValueError("pseudocount must be greater than 0")
         log_matrix = np.log2(self.matrix() + pseudocount)
-        return self._with_matrix(log_matrix, scale="log2")
+        return self._rebuild(log_matrix, scale="log2")
 
     def zscore(self) -> "ExpressionDataset":
         """Standardise each gene across samples (population std, ddof=0).
@@ -203,7 +202,7 @@ class ExpressionDataset:
             out=np.zeros_like(values),
             where=stds != 0,
         )
-        return self._with_matrix(z_matrix, scale="zscore")
+        return self._rebuild(z_matrix, scale="zscore")
 
     def filter_genes(self, min_cpm: float, min_samples: int) -> "ExpressionDataset":
         """Keep genes with CPM >= min_cpm in at least min_samples samples (raw counts needed).

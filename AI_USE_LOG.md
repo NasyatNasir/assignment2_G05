@@ -133,7 +133,7 @@
 - Matric no: A24CS0213
 - Group ID: G05
 - AI level: 2
-- Tools cited: <UTM format, e.g. OpenAI (2026). ChatGPT (GPT-5). Retrieved 12 October 2026 from https://chat.openai.com>
+- Tools cited: OpenAI (2026). ChatGPT (GPT-5). Retrieved 12 October 2026 from https://chat.openai.com
  
 ## Declaration (tick exactly one)
  
@@ -184,7 +184,6 @@
 - My change: Kept the conceptual text in Markdown format and left `[TODO]` markers where `results/` and `params.json` values are still pending T1 and `matrix()` integration.
 - Used in: `docs/interpretation.md` (Sections 1–6).
 
-```
  
 <!-- Copy the whole 'Entry' block for each extra interaction: ## Entry 2, ## Entry 3 ... -->
  
