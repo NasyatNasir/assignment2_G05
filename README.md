@@ -57,7 +57,7 @@ They are read by main() and passed to the methods; they are not typed into the m
 
 ## Results and interpretation
 
-See `docs/interpretation.md`. The top gene of our counts ranking is TOP_GENE_HERE.
+See `docs/interpretation.md`. The top gene of our counts ranking is gene_12.
 
 ## Limitations
 
