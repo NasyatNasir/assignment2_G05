@@ -166,7 +166,7 @@ class ExpressionDataset:
         table = self._table.copy()
         table[self._genes] = values.T
         return ExpressionDataset(table, scale=scale, cleaning_log=self._log)
-    
+
     def cpm(self) -> "ExpressionDataset":
         """Counts per million, per sample. Needs scale 'raw'; ValueError if a sample total is 0."""
         if self._scale != "raw":
@@ -225,7 +225,7 @@ class ExpressionDataset:
         if not np.any(keep_mask):
             raise ValueError("no genes pass the CPM filter")
 
-        kept_genes = [gene for gene, keep in zip(self._genes, keep_mask) if keep]
+        kept_genes = [gene for gene, keep in zip(self._genes, keep_mask, strict=True) if keep]
         table = self._table[["sample", "condition", *kept_genes]].copy()
         return ExpressionDataset(table, scale="raw", cleaning_log=self._log)
 
