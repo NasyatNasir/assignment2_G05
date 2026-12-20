@@ -14,7 +14,7 @@ Our cleaning log recorded rows_in = 41, rows_out = 39, duplicates_removed = 1, i
 
 ## 2. The cleaned expression table
 
-Gene_A had the largest difference in mean expression between the two conditions. Its mean was 5.6850 for treated samples and 8.0789 for control samples, giving a treated minus control difference of −2.3939. This means gene_A had lower average expression in the treated group. The batches were not fully balanced, with control and treated counts of 4 and 3 in B1, 8 and 13 in B2, and 7 and 4 in B3. I would next compare gene_A between conditions within each batch to check whether batch differences could influence the overall result.
+Gene_A had the largest difference in mean expression between the two conditions. Its mean was 5.6850 for treated samples and 8.0789 for control samples, giving a treated minus control difference of −2.3939. This means gene_A had lower average expression in the treated group. The batches were not fully balanced, with control and treated counts of 4 and 3 in B1, 8 and 13 in B2, and 7 and 4 in B3. We would next compare gene_A between conditions within each batch to check whether batch differences could influence the overall result.
 
 ## 3. The counts pipeline
 
