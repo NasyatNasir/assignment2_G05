@@ -1,7 +1,7 @@
 """Own tests for the Expression Analysis Toolkit (Member 2: with_metadata, group_summary)."""
 import pandas as pd
 import pytest
-from a2_expression import ExpressionDataset, counts_to_dataset
+from a2_expression import ExpressionDataset, counts_to_dataset, clean_expression, gene_columns
 
 
 def small_dataset():
@@ -72,3 +72,71 @@ def test_log2_zero_pseudocount():
     ds = small_dataset()
     with pytest.raises(ValueError):
         ds.log2(pseudocount=0)
+
+
+import pandas as pd
+
+from a2_expression import clean_expression, gene_columns
+
+
+def test_gene_columns_preserve_order():
+    df = pd.DataFrame(
+        columns=["sample", "gene_B", "condition", "gene_A"]
+    )
+
+    assert gene_columns(df) == ["gene_B", "gene_A"]
+
+
+def test_clean_expression_removes_duplicates():
+    raw = pd.DataFrame({
+        "sample": ["S1", "S1", "S2"],
+        "condition": ["control", "control", "treated"],
+        "gene_A": [None, 5.0, 8.0],
+        "gene_B": [2.0, 3.0, 4.0],
+    })
+
+    cleaned, log = clean_expression(raw)
+
+    assert len(cleaned) == 2
+    assert cleaned["gene_A"].tolist() == [5.0, 8.0]
+    assert log["duplicates_removed"] == 1
+
+
+def test_clean_expression_removes_invalid_rows():
+    raw = pd.DataFrame({
+        "sample": ["S1", "S2", "S3"],
+        "condition": ["control", "treated", "unknown"],
+        "gene_A": [5.0, -2.0, 8.0],
+    })
+
+    cleaned, log = clean_expression(raw)
+
+    assert cleaned["sample"].tolist() == ["S1"]
+    assert log["invalid_removed"] == 2
+
+
+def test_clean_expression_fills_missing_values():
+    raw = pd.DataFrame({
+        "sample": ["S1", "S2", "S3"],
+        "condition": ["control", "treated", "control"],
+        "gene_A": [2.0, None, 8.0],
+    })
+
+    cleaned, log = clean_expression(raw)
+
+    assert cleaned["gene_A"].tolist() == [2.0, 5.0, 8.0]
+    assert log["missing_filled"] == 1
+
+
+def test_clean_expression_preserves_original_input():
+    raw = pd.DataFrame({
+        "sample": [" s1 ", "s2"],
+        "condition": ["Treated", "CONTROL"],
+        "gene_A": [1.0, 2.0],
+    })
+
+    original = raw.copy()
+
+    clean_expression(raw)
+
+    pd.testing.assert_frame_equal(raw, original)
