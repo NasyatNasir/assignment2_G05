@@ -239,7 +239,61 @@ class ExpressionDataset:
             ValueError: if scale is 'zscore', a group has fewer than 2 samples, top_n < 1,
                 or a group mean is not positive when a ratio is needed.
         """
-        raise NotImplementedError("TODO: implement rank_genes")
+        if self._scale == "zscore":
+            raise ValueError("Cannot compute fold change on zscore data.")
+        if top_n is not None and top_n < 1:
+            raise ValueError("top_n must be at least 1.")
+
+        conditions = self._table["condition"].to_numpy()
+        treated_mask = conditions == "treated"
+        control_mask = conditions == "control"
+
+        n_t = int(np.sum(treated_mask))
+        n_c = int(np.sum(control_mask))
+        if n_t < 2 or n_c < 2:
+            raise ValueError("Need at least 2 treated and 2 control samples.")
+
+        # matrix() is (genes, samples); transpose to (samples, genes) for group masks.
+        by_sample = self.matrix().T
+        x_t = by_sample[treated_mask]
+        x_c = by_sample[control_mask]
+
+        mean_t = x_t.mean(axis=0)
+        mean_c = x_c.mean(axis=0)
+        var_t = x_t.var(axis=0, ddof=1)
+        var_c = x_c.var(axis=0, ddof=1)
+
+        denom = np.sqrt(var_t / n_t + var_c / n_c)
+        t_stat = np.where(denom > 0, (mean_t - mean_c) / denom, 0.0)
+
+        if self._scale == "log2":
+            log2_fc = mean_t - mean_c
+        else:
+            if np.any(mean_t <= 0) or np.any(mean_c <= 0):
+                raise ValueError(
+                    "Group means must be positive to compute log2 fold change ratio."
+                )
+            log2_fc = np.log2(mean_t / mean_c)
+
+        genes = np.asarray(self._genes, dtype=object)
+        ranked = pd.DataFrame({
+            "gene": genes,
+            "mean_treated": mean_t,
+            "mean_control": mean_c,
+            "log2_fold_change": log2_fc,
+            "t_stat": t_stat,
+        })
+
+        ranked = ranked.sort_values(
+            by=["t_stat", "gene"],
+            key=lambda col: np.abs(col) if col.name == "t_stat" else col,
+            ascending=[False, True],
+        ).reset_index(drop=True)
+        ranked.insert(0, "rank", np.arange(1, len(ranked) + 1))
+
+        if top_n is not None:
+            ranked = ranked.iloc[:top_n].reset_index(drop=True)
+        return ranked
 
     def to_csv(self, path) -> Path:
         """Write the table to a CSV file (no index column); parent folders are created."""
