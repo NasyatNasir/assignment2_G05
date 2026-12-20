@@ -130,28 +130,28 @@
 <!-- SECB3203 prompt log. Policy: PROPOSED - for approval by the SECB3203 course team before circulation to students. Fill in, then run: python tools/check_ai_log.py AI_USE_LOG.md --assessment <key> -->
 
 - Course: SECB3203
-- Assessment: <e.g. Lab 4>
-- Student name: <full name>
-- Matric no: <matric>
-- Group ID: <group work only, else n/a>
-- AI level: <0, 1 or 2 - see the assessment brief>
-- Tools cited: <UTM format, e.g. OpenAI (2026). ChatGPT (GPT-5). Retrieved 12 October 2026 from https://chat.openai.com>
+- Assessment: Assignment 2 (Expression Analysis Toolkit)
+- Student name: BAI HAOXIN
+- Matric no: X26EC0003
+- Group ID: G05
+- AI level: 2
+- Tools cited: OpenAI (2026). ChatGPT. Retrieved 20 December 2026 from https://chatgpt.com
 
 ## Declaration (tick exactly one)
 
 - [ ] NIL RETURN: I did not use any generative AI tool for this assessment.
-- [ ] I used AI. Every interaction that influenced my work is logged below. The log is true and complete.
+- [x] I used AI. Every interaction that influenced my work is logged below. The log is true and complete.
 
 ## Entry 1
 
-- Date: <Date and time of the interaction>
-- Tool: <Tool name, version, access date and URL (UTM citation format)>
-- Purpose: <One of: explain, hint, review, debug, generate-code, generate-text, tests-plan, other>
-- Prompt: <The exact prompt you typed (paste it)>
-- Output: <What the AI gave back, in 1 to 3 lines (attach the full text if you used it)>
-- Verified by: <How you checked it: ran pytest, read the docs, compared with data, asked lecturer>
-- My change: <What you accepted, rejected or rewrote, and why>
-- Used in: <File and function, or report section, where it ended up (or 'not used')>
+- Date: 20 December 2026
+- Tool: OpenAI ChatGPT, accessed 20 December 2026, https://chatgpt.com
+- Purpose: Ensure that the code is correct
+- Prompt: TO briefly summarize the part i am responsible for the assigment,what do i need to do?
+- Output: Suggested implementations for gene_columns, clean_expression, to_csv and export_ranking, together with explanations of the five cleaning rules.
+- Verified by: Compared the suggested code with the assignment requirements and the original Python template.
+- My change: I selected the functions related to my assigned tasks and added them to the existing Python file.
+- Used in: src/a2_expression.py
 
 <!-- Copy the whole 'Entry' block for each extra interaction: ## Entry 2, ## Entry 3 ... -->
 
@@ -174,13 +174,13 @@
 
 ## Entry 1
 
-- Date: <Date and time of the interaction>
-- Tool: <Tool name, version, access date and URL (UTM citation format)>
-- Purpose: <One of: explain, hint, review, debug, generate-code, generate-text, tests-plan, other>
-- Prompt: <The exact prompt you typed (paste it)>
-- Output: <What the AI gave back, in 1 to 3 lines (attach the full text if you used it)>
-- Verified by: <How you checked it: ran pytest, read the docs, compared with data, asked lecturer>
-- My change: <What you accepted, rejected or rewrote, and why>
-- Used in: <File and function, or report section, where it ended up (or 'not used')>
+- Date: <20 Decmber 2026>
+- Tool: <OpenAI ChatGPT>
+- Purpose: <Ensure that the code is correct>
+- Prompt: <Vertify whether the code is feasible>
+- Output: <Suggested implementations for gene_columns,clean_expression, to_csv and export_ranking,together with data cleaning and testing guidance.>
+- Verified by: <Describe your actual verification process.>
+- My change: <Describe what you accepted, rejected or modified.>
+- Used in: <src/a2_expression.py>
 
 <!-- Copy the whole 'Entry' block for each extra interaction: ## Entry 2, ## Entry 3 ... -->
