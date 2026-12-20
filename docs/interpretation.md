@@ -11,11 +11,11 @@ genes kept after the CPM filter: 17 of 20
 ExpressionDataset(samples=39, genes=4, scale='raw')
 
 
-The cleaning log recorded `rows_in=41`, `rows_out=39`, `duplicates_removed=1`, `invalid_removed=1`, and `missing_filled=3`. Among these steps, filling missing values with each gene's overall median (`missing_filled=3`) can shift the downstream results the most because it imputes across all kept samples without separating `control` and `treated`. If those missing values happen more often in one condition, pulling them toward a pooled median dampens the true group separation and compresses both `log2_fold_change` and Welch's `t_stat`. Removing invalid rows (`invalid_removed=1`) and deduplicating by fewest missing values (`duplicates_removed=1`) change sample counts, yet median imputation directly alters the numerical values inside the remaining cohort.
+Our cleaning log recorded rows_in = 41, rows_out = 39, duplicates_removed = 1, invalid_removed = 1, and missing_filled = 3. One duplicate sample and one invalid row were removed. Three missing values were filled using each gene’s median. Median filling could affect the results because it combines values from both conditions and may reduce differences between the groups.
 
 ## 2. The cleaned expression table
 
-In `results/group_summary.csv`, `gene_A` shows the largest condition shift, moving from a `control` mean of `8.0789` (`n=19`) to a `treated` mean of `5.685` (`n=20`), a difference of `-2.3939` (magnitude `2.3939`). Looking at `results/group_summary_batch.csv`, the batches are uneven in size: `B2` contains `21` samples, whereas `B3` has `11` and `B1` has only `7`. Average expression also drifts across batches—for instance, `gene_B` ranges from `4.1` in `B3` to `5.1857` in `B2`—so the next check should cross-tabulate `batch` against `condition` to rule out confounding before relying on condition rankings.
+Gene_A had the largest difference in mean expression between the two conditions. Its mean was 5.6850 for treated samples and 8.0789 for control samples, giving a treated-minus-control difference of −2.3939. This means gene_A had lower average expression in the treated group. The batches were not fully balanced, with control and treated counts of 4 and 3 in B1, 8 and 13 in B2, and 7 and 4 in B3. I would next compare gene_A between conditions within each batch to check whether batch differences could influence the overall result.
 
 ## 3. The counts pipeline
 
