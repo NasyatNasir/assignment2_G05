@@ -2,33 +2,32 @@
 
 Run the pipeline on YOUR data first (python src/a2_expression.py data results) and answer from YOUR numbers.
 Write in your own words. Short, precise answers (3 to 6 sentences each) are better than long ones.
-This file is marked by the lecturer. Group ID: <your group id>
+This file is marked by the lecturer. Group ID: G05
 
 ## 1. What the cleaning did
 
-Copy your cleaning log here (rows_in, rows_out, duplicates_removed, invalid_removed, missing_filled).
-Which ONE cleaning decision could change the results most (for example how duplicates are resolved or how gaps are filled), and why?
+[TODO: Copy your cleaning log here after running `python src/a2_expression.py data results` — `rows_in`, `rows_out`, `duplicates_removed`, `invalid_removed`, `missing_filled`.]
+
+Filling missing values with each gene's overall median (`missing_filled`) can shift results the most because it imputes across all remaining rows without separating `control` and `treated` groups. If missing values occur disproportionately in one condition, replacing them with a pooled median pulls the two group means closer together, shrinking both the estimated `log2_fold_change` and the Welch `t_stat`. Dropping negative or invalid rows and deduplicating by fewest missing values also affect sample size, but pooled median imputation directly alters expression values inside the remaining samples.
 
 ## 2. The cleaned expression table
 
-From results/group_summary.csv: which gene differs most between treated and control (difference of the two group means)?
-Give the two means and the difference. Then look at results/group_summary_batch.csv: do the batches look balanced? What would you check next?
+[TODO: From `results/group_summary.csv`, name the gene that differs most between `treated` and `control`, give both group means and their difference, and check whether batches in `results/group_summary_batch.csv` are balanced and what you would check next.]
 
 ## 3. The counts pipeline
 
-Give the number of genes before and after your CPM filter (min_cpm and min_samples from your params). Why do we filter low-count genes before ranking?
-List your top three genes from results/ranking_counts.csv with log2_fold_change and t_stat. Is the gene with the largest |t| also the gene with the largest fold change? Why can the two differ?
+[TODO: Give the number of genes before and after your CPM filter (`min_cpm` and `min_samples` from `params.json`), list your top three genes from `results/ranking_counts.csv` with `log2_fold_change` and `t_stat`, and state whether the gene with the largest `|t|` also has the largest fold change.]
+
+Filtering out low-count genes before ranking removes noisy features whose small counts can produce huge, unstable fold changes from tiny random fluctuations. The gene with the largest `|t|` does not have to be the gene with the largest `log2_fold_change`. Fold change measures only the ratio or difference between group means, whereas Welch's $t = (\bar{x}_t - \bar{x}_c) / \sqrt{s_t^2/n_t + s_c^2/n_c}$ scales that difference by within-group sample variance ($s^2$) and sample size ($n$). A gene with a moderate fold change and very tight replicate variance can therefore outrank a gene with a large fold change and noisy replicates.
 
 ## 4. A large fold change with few samples
 
-Your counts data have only 4 samples per group. Your top gene has a large log2 fold change.
-What does that tell you, and what does it NOT tell you? Mention (a) how stable a mean of 4 values is, (b) what the t-statistic adds,
-(c) why a p-value and a correction for many genes are not in this toolkit and why that matters, and (d) what you would do next.
+A large $\log_2$ fold change shows a big shift in sample averages between the 4 treated and 4 control samples, but it does not prove a reproducible biological effect. **(a)** A mean of only 4 observations is sensitive to a single outlier or technical spike, so the estimated fold change can swing substantially if one sample changes. **(b)** Welch's $t$-statistic adds information about within-group spread ($s_t^2, s_c^2$) relative to sample size, penalizing genes whose replicates vary widely. **(c)** This toolkit intentionally uses only NumPy and pandas without SciPy, so it computes raw $t$-statistics rather than $p$-values or multiple-testing adjustments (such as Benjamini–Hochberg FDR); testing many genes simultaneously inflates false positives, meaning a large `|t|` alone cannot be interpreted as statistical significance. **(d)** Next, I would inspect individual sample values for the top hits to rule out single-sample outliers, apply multiple-testing correction, and validate candidate genes in a larger cohort or independent dataset.
 
 ## 5. Two tables, two answers
 
-The cleaned expression table has many more samples per group than the counts table. How should that change how much you trust each ranking?
+Rankings from the cleaned expression table should carry more weight than rankings from the 4-sample-per-group counts table because larger sample sizes stabilize both group means and sample variance estimates ($s^2 / n$). With more replicates per condition, a single noisy sample has much less leverage over `log2_fold_change` or `t_stat`, reducing false-positive extremes. The counts ranking is still useful as an exploratory screen on count-scale data, but any discrepancy between the two rankings should favor the better-powered dataset unless batch confounding is present.
 
 ## 6. Limits of this work
 
-Name at least two limits (data, method, code) and one thing a reviewer should NOT conclude from your results.
+First, at the **data** level, the counts table has only 4 samples per group, and missing values in the raw expression table are imputed with a pooled gene median rather than group-aware or model-based imputation. Second, at the **method and code** level, the pipeline ranks genes solely by unadjusted Welch $t$-statistics without $p$-values, false-discovery-rate correction, or covariate adjustment for batch effects (even though `group_summary_batch.csv` checks batch summaries). A reviewer should **not** conclude from these rankings that top-ranked genes are statistically significant biomarkers or that observed differences are free from batch confounding without follow-up validation.
