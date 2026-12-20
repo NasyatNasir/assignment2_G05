@@ -19,9 +19,10 @@ CPM_FACTOR = 1_000_000
 CLI_ARGUMENTS = 2
 
 
-def gene_columns(df: pd.DataFrame) -> list[str]:
+def gene_columns(df: pd.DataFrame) -> list[str]:#todo this
     """Names of the gene columns (they start with GENE_PREFIX), in table order."""
-    return [name for name in df.columns if isinstance(name, str) and name.startswith(GENE_PREFIX)]
+    return [column for column in df.columns if str(column).startswith(GENE_PREFIX)]
+
 
 def clean_expression(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     """Return (cleaned copy, log). The input is never modified.
@@ -39,22 +40,34 @@ def clean_expression(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     df = raw.copy().reset_index(drop=True)
     genes = gene_columns(df)
 
+    # Rule 1: Standardise sample IDs and condition labels
     df["sample"] = df["sample"].astype("str").str.strip().str.upper()
     df["condition"] = df["condition"].astype("str").str.strip().str.lower()
+
+    # Rule 2: Convert gene columns to numeric values
     df[genes] = df[genes].apply(pd.to_numeric, errors="coerce").astype(float)
 
+    # Rule 3: Remove duplicate samples
     missing = df[genes].isna().sum(axis=1)
     best = missing.groupby(df["sample"], dropna=False).idxmin()
+
     df = df.loc[best.sort_values()].copy()
+
     duplicates_removed = len(raw) - len(df)
 
+    # Rule 4: Remove invalid rows
     invalid = df[genes].lt(0).any(axis=1) | ~df["condition"].isin(CONDITIONS)
+
     df = df.loc[~invalid].copy()
 
+    # Rule 5: Fill missing values using column medians
     before = int(df[genes].isna().sum().sum())
+
     df[genes] = df[genes].fillna(df[genes].median())
+
     after = int(df[genes].isna().sum().sum())
 
+    # Create cleaning log
     log = {
         "rows_in": len(raw),
         "rows_out": len(df),
@@ -62,8 +75,8 @@ def clean_expression(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
         "invalid_removed": int(invalid.sum()),
         "missing_filled": before - after,
     }
-    return df.reset_index(drop=True), log
 
+    return df.reset_index(drop=True), log
 
 class ExpressionDataset:
     """A validated samples x genes expression table. Instances are never changed after creation.
@@ -79,43 +92,74 @@ class ExpressionDataset:
     def __init__(
         self, table: pd.DataFrame, *, scale: str = "raw", cleaning_log: dict | None = None
     ):
-        raise NotImplementedError("TODO: implement __init__")
+        if not isinstance(table, pd.DataFrame):
+            raise TypeError("table must be a pandas DataFrame")
+        if scale not in SCALES:
+            raise ValueError(f"scale must be one of {SCALES}, got {scale!r}")
+        for column in ("sample", "condition"):
+            if column not in table.columns:
+                raise ValueError(f"missing required column '{column}'")
+        genes = gene_columns(table)
+        if not genes:
+            raise ValueError("at least one gene column is required")
+        if len(table) < 1:
+            raise ValueError("at least one sample is required")
+        if table["sample"].isna().any() or table["sample"].duplicated().any():
+            raise ValueError("sample ids must be present and unique")
+        if not table["condition"].isin(CONDITIONS).all():
+            raise ValueError(f"every condition must be one of {CONDITIONS}")
+        for gene in genes:
+            column = table[gene]
+            if not pd.api.types.is_numeric_dtype(column) or pd.api.types.is_bool_dtype(column):
+                raise ValueError(f"gene column '{gene}' must be numeric")
+            if column.isna().any():
+                raise ValueError(f"gene column '{gene}' has missing values")
+        if scale not in SIGNED_SCALES and (table[genes] < 0).any().any():
+            raise ValueError(f"negative values are not allowed for scale '{scale}'")
+        self._table = table.copy()
+        self._genes = genes
+        self._scale = scale
+        self._log = dict(cleaning_log) if cleaning_log else {}
 
     @classmethod
     def from_raw(cls, raw: pd.DataFrame) -> "ExpressionDataset":
         """Clean a raw table with clean_expression and keep the cleaning log."""
-        raise NotImplementedError("TODO: implement from_raw")
+        cleaned, log = clean_expression(raw)
+        return cls(cleaned, scale="raw", cleaning_log=log)
 
     @property
     def table(self) -> pd.DataFrame:
         """A copy of the table, so callers cannot change the dataset by accident."""
-        raise NotImplementedError("TODO: implement table")
+        return self._table.copy()
 
     @property
     def samples(self) -> list[str]:
-        raise NotImplementedError("TODO: implement samples")
+        return [str(sample) for sample in self._table["sample"]]
 
     @property
     def genes(self) -> list[str]:
-        raise NotImplementedError("TODO: implement genes")
+        return list(self._genes)
 
     @property
     def scale(self) -> str:
-        raise NotImplementedError("TODO: implement scale")
+        return self._scale
 
     @property
     def cleaning_log(self) -> dict:
-        raise NotImplementedError("TODO: implement cleaning_log")
+        return dict(self._log)
 
     def __len__(self) -> int:
-        raise NotImplementedError("TODO: implement __len__")
+        return len(self._table)
 
     def __repr__(self) -> str:
-        raise NotImplementedError("TODO: implement __repr__")
+        return (
+            f"ExpressionDataset(samples={len(self)}, genes={len(self._genes)}, "
+            f"scale='{self._scale}')"
+        )
 
     def matrix(self) -> np.ndarray:
         """Float array with one row per gene and one column per sample (a copy)."""
-        raise NotImplementedError("TODO: implement matrix")
+        return self._table[self._genes].to_numpy(dtype=float).T.copy()
 
     def _rebuild(self, values: np.ndarray, scale: str) -> "ExpressionDataset":
         table = self.table
@@ -124,18 +168,37 @@ class ExpressionDataset:
 
     def cpm(self) -> "ExpressionDataset":
         """Counts per million, per sample. Needs scale 'raw'; ValueError if a sample total is 0."""
-        raise NotImplementedError("TODO: implement cpm")
+        if self._scale != 'raw':
+            raise ValueError("Scale must be raw")
+        count = self.matrix()
+        total = count.sum(axis = 0)
+        if (total == 0).any():
+            raise ValueError("Sample total is 0")
+        return self._rebuild((count/total * 1000000), 'cpm')
+        
 
     def log2(self, pseudocount: float = 1.0) -> "ExpressionDataset":
         """log2(value + pseudocount). Needs scale 'raw' or 'cpm'; pseudocount must be > 0."""
-        raise NotImplementedError("TODO: implement log2")
+        if self._scale not in ('raw', 'cpm'):
+                    raise ValueError("scale is not log2")
+        x = self.matrix()
+        if pseudocount <= 0:
+            raise ValueError ("Pseudocount value is less then 0")
+        return self._rebuild(np.log2(x + pseudocount), 'log2')
 
     def zscore(self) -> "ExpressionDataset":
         """Standardise each gene across samples (population std, ddof=0).
 
         A gene with zero variance becomes all 0.0. ValueError if already scale 'zscore'.
         """
-        raise NotImplementedError("TODO: implement zscore")
+        if self._scale == 'zscore':
+            raise ValueError("scale is zscore")
+        x = self.matrix()
+        mean = x.mean(axis = 1, keepdims = True)
+        std = x.std(axis=1, keepdims = True)
+        out = np.zeros_like(x)
+        np.divide(x - mean, std, out = out, where=std > 0)
+        return self._rebuild(out, "zscore")
 
     def filter_genes(self, min_cpm: float, min_samples: int) -> "ExpressionDataset":
         """Keep genes with CPM >= min_cpm in at least min_samples samples (raw counts needed).
@@ -145,7 +208,29 @@ class ExpressionDataset:
         Raises:
             ValueError: if min_samples is below 1 or above the number of samples, or no gene passes.
         """
-        raise NotImplementedError("TODO: implement filter_genes")
+        if self._scale != 'raw':
+            raise ValueError("scale must be raw")
+        
+        if min_samples < 1:
+            raise ValueError("min_samples is less then 1")
+        
+        if min_samples > len(self):
+            raise ValueError("min_samples is above the number of samples")
+
+        x = self.cpm().matrix()
+        compared = x >= min_cpm
+        count = compared.sum(axis = 1)
+        keep = count >= min_samples
+
+        if not keep.any():
+            raise ValueError("no gene passes")
+
+        kept_genes = np.array(self.genes)[keep].tolist()
+        smaller = self.table[["sample", "condition"] + kept_genes]
+        return ExpressionDataset(smaller, scale="raw", cleaning_log=self.cleaning_log)
+
+
+        
 
     def with_metadata(self, metadata: pd.DataFrame) -> pd.DataFrame:
         """Merge sample metadata onto the table (one row per sample on both sides).
@@ -156,7 +241,14 @@ class ExpressionDataset:
             ValueError: if metadata has no 'sample' column, repeats a sample id, or lacks a
                 sample of the dataset.
         """
-        raise NotImplementedError("TODO: implement with_metadata")
+        if "sample" not in metadata.columns:
+            raise ValueError("metadata must have a 'sample' column")
+        if metadata["sample"].duplicated().any():
+            raise ValueError("metadata repeats a sample id")
+        missing = set(self.samples) - set(metadata["sample"])
+        if missing:
+            raise ValueError(f"metadata lacks samples: {sorted(missing)}")
+        return self.table.merge(metadata, on="sample", how="left", validate="one_to_one")
 
     def group_summary(
         self, by: str = "condition", metadata: pd.DataFrame | None = None
@@ -169,7 +261,16 @@ class ExpressionDataset:
         Raises:
             ValueError: if `by` cannot be found.
         """
-        raise NotImplementedError("TODO: implement group_summary")
+        table = self.table
+        if by not in table.columns:
+            if metadata is None:
+                raise ValueError(f"'{by}' is not a column and no metadata was given")
+            table = self.with_metadata(metadata)
+            if by not in table.columns:
+                raise ValueError(f"'{by}' was not found in the table or the metadata")
+        stats = table.groupby(by, sort=True)[self.genes].agg(["mean", "std", "count"])
+        stats.columns = [f"{gene}_{stat}" for gene, stat in stats.columns]
+        return stats.reset_index()
 
     def rank_genes(self, top_n: int | None = None) -> pd.DataFrame:
         """Rank genes by |Welch t| (treated versus control), largest first, ties by gene name.
@@ -192,7 +293,8 @@ class ExpressionDataset:
         self.table.to_csv(path, index=False)
         return path
 
-def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:
+
+def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:#todo this
     """Turn a genes x samples count table (first column 'gene') into a raw ExpressionDataset.
 
     The first half of the sample columns are 'control', the second half 'treated'.
@@ -200,7 +302,27 @@ def counts_to_dataset(counts: pd.DataFrame) -> ExpressionDataset:
     Raises:
         ValueError: if the 'gene' column is missing or a gene name does not start with GENE_PREFIX.
     """
-    raise NotImplementedError("TODO: implement counts_to_dataset")
+    if "gene" not in counts.columns:
+        raise ValueError("counts table does not have 'gene' column")
+    if not counts["gene"].astype(str).str.startswith("gene_").all():
+        raise ValueError("every gene must start with 'gene_'")
+
+    transpose = counts.set_index("gene").transpose()
+    transpose.index.name = "sample"
+    transpose = transpose.reset_index()
+
+    length = len(transpose)
+    half = length//2
+
+    condition = ["control"]*half + ["treated"]*(length - half)
+    transpose["condition"] = condition
+
+    genes = gene_columns(transpose)
+    transpose = transpose[["sample", "condition"]+ genes]
+
+    transpose.columns.name = None
+
+    return ExpressionDataset(transpose, scale="raw")
 
 
 def export_ranking(ranking: pd.DataFrame, path, decimals: int = 4) -> Path:
@@ -209,6 +331,7 @@ def export_ranking(ranking: pd.DataFrame, path, decimals: int = 4) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     ranking.round(decimals).to_csv(path, index=False)
     return path
+
 
 def load_params(path) -> dict:
     """Read the group parameters (data/params.json) into a dict."""
@@ -248,3 +371,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
