@@ -37,8 +37,46 @@ def clean_expression(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     Rows stay in file order. The log has the keys rows_in, rows_out, duplicates_removed,
     invalid_removed and missing_filled (all ints).
     """
-    raise NotImplementedError("TODO: implement clean_expression")
+    df = raw.copy().reset_index(drop=True)
+    genes = gene_columns(df)
 
+    # Rule 1: Standardise sample IDs and condition labels
+    df["sample"] = df["sample"].astype("str").str.strip().str.upper()
+    df["condition"] = df["condition"].astype("str").str.strip().str.lower()
+
+    # Rule 2: Convert gene columns to numeric values
+    df[genes] = df[genes].apply(pd.to_numeric, errors="coerce").astype(float)
+
+    # Rule 3: Remove duplicate samples
+    missing = df[genes].isna().sum(axis=1)
+    best = missing.groupby(df["sample"], dropna=False).idxmin()
+
+    df = df.loc[best.sort_values()].copy()
+
+    duplicates_removed = len(raw) - len(df)
+
+    # Rule 4: Remove invalid rows
+    invalid = df[genes].lt(0).any(axis=1) | ~df["condition"].isin(CONDITIONS)
+
+    df = df.loc[~invalid].copy()
+
+    # Rule 5: Fill missing values using column medians
+    before = int(df[genes].isna().sum().sum())
+
+    df[genes] = df[genes].fillna(df[genes].median())
+
+    after = int(df[genes].isna().sum().sum())
+
+    # Create cleaning log
+    log = {
+        "rows_in": len(raw),
+        "rows_out": len(df),
+        "duplicates_removed": duplicates_removed,
+        "invalid_removed": int(invalid.sum()),
+        "missing_filled": before - after,
+    }
+
+    return df.reset_index(drop=True), log
 
 class ExpressionDataset:
     """A validated samples x genes expression table. Instances are never changed after creation.
@@ -379,3 +417,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
